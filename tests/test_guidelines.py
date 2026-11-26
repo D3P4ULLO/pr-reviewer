@@ -59,3 +59,10 @@ def test_label_example_and_empty_description_rule():
     text = read_base()
     assert "🔴 bug: " in text
     assert "descrição vazia" in text
+
+
+def test_base_is_clean_markdown():
+    raw = BASE.read_bytes()
+    assert b"\r\n" not in raw
+    for line in raw.decode("utf-8").split("\n"):
+        assert not line.startswith("`") or line.startswith("```"), line
