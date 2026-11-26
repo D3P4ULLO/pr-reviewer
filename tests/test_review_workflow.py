@@ -39,7 +39,7 @@ def test_is_workflow_call_with_inputs_and_optional_secrets():
     assert inputs["max_turns"]["type"] == "number"
     assert inputs["max_turns"]["default"] == 30
     assert inputs["reviewer_repo"]["type"] == "string"
-    assert inputs["reviewer_repo"]["default"] == "SEU-USUARIO/pr-reviewer"
+    assert inputs["reviewer_repo"]["default"] == "D3P4ULLO/pr-reviewer"
     secrets = call["secrets"]
     assert set(secrets) == {"CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY"}
     for s in secrets.values():

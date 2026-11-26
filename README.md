@@ -14,14 +14,11 @@ Revisor de pull requests central e reutilizável. Cada projeto seu chama o mesmo
 
 Este repositório precisa ser público: o workflow faz checkout deste repo usando o `GITHUB_TOKEN` do projeto chamador, que não consegue ler outro repositório privado.
 
-Troque `SEU-USUARIO` pelo seu usuário do GitHub:
-
-1. Uma vez em `.github/workflows/review.yml` (o default de `reviewer_repo`), ao publicar este repositório central.
-2. Uma vez em cada projeto, na cópia do template `templates/pr-review.yml` (veja abaixo).
+O repositório central é `D3P4ULLO/pr-reviewer`. Esse nome aparece no default de `reviewer_repo` em `.github/workflows/review.yml` e na linha `uses:` do template. Se o repo mudar de dono ou de nome, troque nos dois lugares.
 
 ## Plugar um repo novo
 
-1. Copie `templates/pr-review.yml` para `.github/workflows/pr-review.yml` no projeto e troque `SEU-USUARIO` pelo seu usuário.
+1. Copie `templates/pr-review.yml` para `.github/workflows/pr-review.yml` no projeto, sem alterações.
 2. Instale a Claude GitHub App no repo: <https://github.com/apps/claude>.
 3. Cadastre um secret no repo (veja "Autenticação"): em *Settings > Secrets and variables > Actions > New repository secret*.
 4. Abra um PR. A revisão aparece em alguns minutos.

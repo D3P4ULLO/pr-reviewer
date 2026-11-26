@@ -14,7 +14,7 @@ on:
       reviewer_repo:
         description: Repositório do revisor central (manual em guidelines/base.md)
         type: string
-        default: SEU-USUARIO/pr-reviewer
+        default: D3P4ULLO/pr-reviewer
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN:
         required: false

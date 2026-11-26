@@ -1,5 +1,5 @@
 # Copie este arquivo para `.github/workflows/pr-review.yml` no seu projeto.
-# Troque SEU-USUARIO pelo seu usuário do GitHub. Veja o README do pr-reviewer.
+# Veja o README do pr-reviewer.
 name: Revisor de PR
 
 on:
@@ -17,7 +17,7 @@ jobs:
   review:
     # PRs de forks e do Dependabot não recebem secrets: pula em vez de falhar.
     if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
-    uses: SEU-USUARIO/pr-reviewer/.github/workflows/review.yml@main
+    uses: D3P4ULLO/pr-reviewer/.github/workflows/review.yml@main
     secrets: inherit
     # with:
     #   model: claude-opus-5-5
