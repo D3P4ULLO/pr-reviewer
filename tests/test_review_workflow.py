@@ -28,7 +28,7 @@ def steps() -> list:
 
 
 def action_step() -> dict:
-    return next(s for s in steps() if str(s.get("uses", "")).startswith("anthropics/claude-code-action@v1"))
+    return next(s for s in steps() if str(s.get("uses", "")).startswith("anthropics/claude-code-action@"))
 
 
 def test_is_workflow_call_with_inputs_and_optional_secrets():
@@ -48,7 +48,8 @@ def test_is_workflow_call_with_inputs_and_optional_secrets():
 
 def test_skips_drafts():
     cond = load()["jobs"]["review"]["if"]
-    assert "draft == false" in cond
+    assert "draft != true" in cond
+    assert "draft == false" not in cond
 
 
 def test_concurrency_cancels_per_pr():
@@ -96,7 +97,7 @@ def test_checks_out_reviewer_repo():
 def test_caller_checkout_precedes_reviewer_checkout_and_action():
     all_steps = steps()
     checkouts = [s for s in all_steps if str(s.get("uses", "")).startswith("actions/checkout@v4")]
-    assert checkouts[0]["with"]["fetch-depth"] == 0
+    assert checkouts[0]["with"]["fetch-depth"] == 1
     assert "repository" not in checkouts[0]["with"]
     assert all_steps.index(checkouts[-1]) < all_steps.index(action_step())
 
@@ -119,3 +120,10 @@ def test_prompt_rules():
     assert "github.repository" in prompt
     assert "github.event.pull_request.number" in prompt
     assert "CLAUDE.md" in prompt
+
+
+def test_third_party_actions_pinned_to_sha():
+    third = [str(s["uses"]) for s in steps() if "uses" in s and not str(s["uses"]).startswith("actions/")]
+    assert third, "esperava ao menos uma action de terceiros"
+    for uses in third:
+        assert re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", uses), uses
