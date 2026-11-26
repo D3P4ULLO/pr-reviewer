@@ -45,13 +45,19 @@ def test_template_calls_central():
 
 
 def test_template_skips_forks():
-    cond = job()["if"]
-    assert "github.event.pull_request.head.repo.full_name" in cond
-    assert "github.repository" in cond
-    assert "==" in cond
+    assert job()["if"] == (
+        "github.event.pull_request.head.repo.full_name == github.repository"
+        " && github.actor != 'dependabot[bot]'"
+    )
 
 
 def test_readme_sections():
     text = README.read_text(encoding="utf-8")
     for s in ["Plugar um repo novo", "Autenticação", "Regras por projeto", "Forks"]:
         assert s in text, s
+
+
+def test_readme_mentions_dependabot_and_security():
+    text = README.read_text(encoding="utf-8")
+    assert "dependabot" in text.lower()
+    assert "## Segurança" in text

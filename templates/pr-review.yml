@@ -15,8 +15,8 @@ permissions:
 
 jobs:
   review:
-    # PRs de forks não recebem secrets: pula em vez de falhar.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # PRs de forks e do Dependabot não recebem secrets: pula em vez de falhar.
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
     uses: SEU-USUARIO/pr-reviewer/.github/workflows/review.yml@main
     secrets: inherit
     # with:

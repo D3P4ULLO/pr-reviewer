@@ -12,10 +12,12 @@ Revisor de pull requests central e reutilizável. Cada projeto seu chama o mesmo
 
 ## Antes de usar
 
-Este repositório precisa ser público (para os outros repos poderem chamar o workflow). Troque `SEU-USUARIO` pelo seu usuário do GitHub em dois lugares:
+Este repositório precisa ser público: o workflow faz checkout deste repo usando o `GITHUB_TOKEN` do projeto chamador, que não consegue ler outro repositório privado.
 
-1. `.github/workflows/review.yml`: o default de `reviewer_repo`.
-2. O template `templates/pr-review.yml` (veja abaixo, no projeto que você for plugar).
+Troque `SEU-USUARIO` pelo seu usuário do GitHub:
+
+1. Uma vez em `.github/workflows/review.yml` (o default de `reviewer_repo`), ao publicar este repositório central.
+2. Uma vez em cada projeto, na cópia do template `templates/pr-review.yml` (veja abaixo).
 
 ## Plugar um repo novo
 
@@ -43,7 +45,7 @@ Use a sua conta pessoal, não a de um trabalho. Nunca commite o token.
 
 ## Regras por projeto
 
-Opcional. Crie `.github/pr-review-guidelines.md` no projeto com regras que valem só ali. O bot lê esse arquivo junto com o manual base. Exemplo:
+Opcional. Crie `.github/pr-review-guidelines.md` no projeto com regras que valem só ali. O bot lê esse arquivo da branch base do PR (não da branch do PR, para que um PR não consiga alterar as próprias regras) junto com o manual base. Vale o mesmo para o `CLAUDE.md`. Exemplo:
 
 ```markdown
 # Regras deste projeto
@@ -56,7 +58,13 @@ Opcional. Crie `.github/pr-review-guidelines.md` no projeto com regras que valem
 
 ## Forks
 
-PRs vindos de forks não recebem secrets, então o bot não conseguiria rodar. O `if` do template compara `head.repo.full_name` com `github.repository` e pula esses PRs em vez de falhar.
+PRs vindos de forks não recebem secrets, então o bot não conseguiria rodar. O `if` do template compara `head.repo.full_name` com `github.repository` e pula esses PRs em vez de falhar. PRs do Dependabot também não recebem os secrets do Actions, então o `if` também pula `github.actor == 'dependabot[bot]'`.
+
+## Segurança
+
+- O conteúdo do PR é tratado como não-confiável e as regras do projeto vêm da branch base, não do PR.
+- Nenhum checkout guarda credenciais (`persist-credentials: false`) e o bot só pode usar `gh pr comment --body`, sem `-F`/`--body-file`.
+- Risco residual: a ferramenta `Bash(gh pr comment:*)` é liberada por prefixo, então impedir `-F`/`--body-file` depende do modelo seguir as instruções do prompt. Um PR malicioso poderia tentar induzi-lo a publicar um arquivo legível. Por isso o workflow não deixa credenciais no disco. Mantenha o secret com o menor escopo possível e revise PRs de desconhecidos.
 
 ## Trocar o modelo
 

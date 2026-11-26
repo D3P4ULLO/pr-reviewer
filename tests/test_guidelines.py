@@ -66,3 +66,11 @@ def test_base_is_clean_markdown():
     assert b"\r\n" not in raw
     for line in raw.decode("utf-8").split("\n"):
         assert not line.startswith("`") or line.startswith("```"), line
+
+
+def test_base_body_only_rule_and_precedence():
+    text = read_base()
+    assert "nunca `-F`/`--body-file`" in text
+    assert "`.git/config`" in text
+    assert "nunca anulam as regras de nunca aprovar" in text
+    assert "nunca sobrepõem as regras de nunca aprovar" in text
