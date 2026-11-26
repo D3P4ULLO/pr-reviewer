@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent / "guidelines" / "base.md"
@@ -28,4 +29,33 @@ def test_base_declares_pr_untrusted():
 
 
 def test_base_caps_inline_comments():
-    assert "10" in read_base()
+    assert re.search(r"máximo\W+10\W+comentários inline", read_base())
+
+
+def test_summary_does_not_count_toward_cap():
+    assert re.search(r"resumo de topo não conta", read_base())
+
+
+def test_base_forbids_approve_and_request_changes():
+    text = read_base()
+    assert "APPROVE" in text and "REQUEST_CHANGES" in text
+    assert "nunca" in text
+
+
+def test_base_has_both_verdicts():
+    text = read_base()
+    assert "pode seguir" in text
+    assert "olhe os 🔴 antes" in text
+
+
+def test_security_finding_also_yields_olhe_os_vermelhos():
+    text = read_base()
+    verdict = text[text.index("**Veredito**"):]
+    line = next(l for l in verdict.splitlines() if "`olhe os 🔴 antes`" in l)
+    assert "🔴" in line and "🔒" in line
+
+
+def test_label_example_and_empty_description_rule():
+    text = read_base()
+    assert "🔴 bug: " in text
+    assert "descrição vazia" in text
